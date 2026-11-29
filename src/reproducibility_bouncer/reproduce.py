@@ -397,53 +397,73 @@ def run_full(
                   "failed_criteria": g["failed_criteria"],
                   "expected_stall": g["expected_stall"]},
         )
-        try:
-            out = invoke(prompt, workdir, session_dir,
-                         argv=argv or [], timeout_s=timeout_s)
-        except ClientError as e:
-            run.status = "error"
-            run.stall = Stall(milestone="M1", proximate_cause=str(e))
-            runs.append(run)
-            continue
-        run.wall_s = float(out.get("wall_s") or 0.0)
-        res = out.get("result")
-        if out.get("status") != "ok" or res is None:
-            run.status = "error"
-            tail = (out.get("raw") or "")[-400:]
-            cause = f"orbit: {out.get('status')}"
-            if tail:
-                cause += f" — {tail}"
-            run.stall = Stall(milestone="M1", proximate_cause=cause)
-            runs.append(run)
-            continue
-        run.milestones = _milestone_records(res.get("milestones", {}))
-        produced = res.get("produced") or {}
-        headline = [u for u in audit.units if u.headline] or audit.units
-        run.concordance = concordance(headline, produced, jev=jev)
-        run.stall = _map_stall(res.get("stall"), run.milestones,
-                               audit.findings)
-        for c in res.get("clarifications") or []:
-            q = ClarificationRequest(
-                id=_new_id("clarification_request",
-                           f"{run.id}:{len(run.clarifications)}"),
-                blocking=c.get("resolves_unknown")
-                in ("cannot_determine", "needs_human_judgement"),
-                question=str(c.get("question", "")),
-                context_refs=[f"slot:{c.get('slot', '')}",
-                              f"repro_run:{run.id}"],
-                resolves_unknown=c.get("resolves_unknown",
-                                       "not_yet_checked"),
-            )
-            audit.questions.append(q)
-            run.clarifications.append(q.ref())
-        run.status = _run_status(run)
-        runs.append(run)
+        runs.append(execute_run(
+            audit, run, prompt, workdir, session_dir,
+            jev=jev, invoke=invoke, argv=argv, timeout_s=timeout_s,
+        ))
     return runs
+
+
+def execute_run(
+    audit: Audit,
+    run: ReproRun,
+    prompt: str,
+    workdir: Path,
+    session_dir: Path,
+    *,
+    jev=None,
+    invoke=orbit.run_orbit,
+    argv: list[str] | None = None,
+    timeout_s: int = orbit.RUN_TIMEOUT_S,
+) -> ReproRun:
+    """One Orbit invocation -> filled ReproRun. Shared by A6 baseline
+    runs and A6b perturbation trials (robustness.py)."""
+    try:
+        out = invoke(prompt, workdir, session_dir,
+                     argv=argv or [], timeout_s=timeout_s)
+    except ClientError as e:
+        run.status = "error"
+        run.stall = Stall(milestone="M1", proximate_cause=str(e))
+        return run
+    run.wall_s = float(out.get("wall_s") or 0.0)
+    res = out.get("result")
+    if out.get("status") != "ok" or res is None:
+        run.status = "error"
+        tail = (out.get("raw") or "")[-400:]
+        cause = f"orbit: {out.get('status')}"
+        if tail:
+            cause += f" — {tail}"
+        run.stall = Stall(milestone="M1", proximate_cause=cause)
+        return run
+    run.milestones = _milestone_records(res.get("milestones", {}))
+    produced = res.get("produced") or {}
+    headline = [u for u in audit.units if u.headline] or audit.units
+    run.concordance = concordance(headline, produced, jev=jev)
+    run.stall = _map_stall(res.get("stall"), run.milestones,
+                           audit.findings)
+    for c in res.get("clarifications") or []:
+        q = ClarificationRequest(
+            id=_new_id("clarification_request",
+                       f"{run.id}:{len(run.clarifications)}"),
+            blocking=c.get("resolves_unknown")
+            in ("cannot_determine", "needs_human_judgement"),
+            question=str(c.get("question", "")),
+            context_refs=[f"slot:{c.get('slot', '')}",
+                          f"repro_run:{run.id}"],
+            resolves_unknown=c.get("resolves_unknown",
+                                   "not_yet_checked"),
+        )
+        audit.questions.append(q)
+        run.clarifications.append(q.ref())
+    run.status = _run_status(run)
+    return run
 
 
 def verdict_stats(runs: list[ReproRun]) -> dict[str, Any]:
     """passing = M4 reached; checked = run actually executed (not
-    gate_blocked, not error)."""
+    gate_blocked, not error). Baseline runs only — A6b perturbation
+    trials feed RobustnessSummary, never the reproduction verdict."""
+    runs = [r for r in runs if r.kind == "baseline"]
     passing = sum(1 for r in runs if r.status == "pass")
     checked = sum(1 for r in runs
                   if r.status in ("pass", "fail", "indeterminate"))

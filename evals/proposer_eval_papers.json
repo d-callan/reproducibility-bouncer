@@ -1,0 +1,33 @@
+{
+  "papers": [
+    {
+      "id": "doi:10.1073/pnas.2409747121",
+      "label": "livny",
+      "note": "primary fixture — Romano et al. PNAS 2024, PMC11551328/GSE251671",
+      "known_defects": []
+    },
+    {
+      "id": "doi:10.3389/fmicb.2021.626715",
+      "label": "blasi",
+      "note": "naive fixture — Cianciulli Sesso et al. Front Microbiol 2021",
+      "known_defects": []
+    },
+    {
+      "id": "FILL:bars-cohort-A-id",
+      "label": "bars-A",
+      "disabled": true,
+      "note": "BARS PROTOCOL.md Cohort A (known-flawed) — fill with 1-2 paper ids and their annotated defects as keyword sets",
+      "known_defects": [
+        {"name": "TODO from BARS annotations",
+         "keywords": ["keyword1", "keyword2"]}
+      ]
+    },
+    {
+      "id": "FILL:bars-cohort-B-id",
+      "label": "bars-B",
+      "disabled": true,
+      "note": "BARS PROTOCOL.md Cohort B (validated/stress-tested controls) — fill with 1-2 paper ids",
+      "known_defects": []
+    }
+  ]
+}

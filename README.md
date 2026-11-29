@@ -47,7 +47,18 @@ reprobouncer audit doi:10.1073/pnas.2409747121 --mock-jev --mock-llm
 # full mode: A6 reproduction harness (needs Orbit/loom 0.9.x)
 reprobouncer audit doi:10.1073/pnas.2409747121 --full --k 5 --tau 3
 reprobouncer audit doi:...  --full --force-run   # calibration only
+
+# opt-in scrutiny passes (any combination; see
+# specs/methodology-robustness-plan.md)
+reprobouncer audit doi:... --stats         # LLM stat-claim flagging + JEV checks
+reprobouncer audit doi:... --methodology   # BARS-style defect proposer + JEV gate
+reprobouncer audit doi:... --stats --no-blind   # unblinded (eval only)
 ```
+
+Default `audit` covers reproducibility axes only; `--stats` and
+`--methodology` add `statistical_rigor` and `methodology` axes.
+Both passes blind the manuscript (authors/journal redacted)
+before prompting unless `--no-blind`.
 
 `document` emits `{document, evidence}`; `audit` emits `{audit,
 report}` — verdict (`NA`/`gate-blocked:<criterion>` static,

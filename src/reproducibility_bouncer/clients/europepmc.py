@@ -69,6 +69,9 @@ def fetch_jats(
     pmc = pmcid if pmcid.startswith("PMC") else f"PMC{pmcid}"
     xml, ev = get_text(
         f"{API}/{pmc}/fullTextXML",
+        # large JATS streams slowly from europepmc — the 30s
+        # default read timeout truncates it
+        timeout=300.0,
         source="europepmc", transport=transport,
     )
     if "DOCTYPE" in xml and "<article" not in xml[:2000]:

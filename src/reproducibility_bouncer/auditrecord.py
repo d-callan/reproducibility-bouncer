@@ -208,15 +208,16 @@ class Finding(Record):
     axis: Literal[
         "artifact_access", "input_binding", "sample_metadata",
         "methods_placement", "executability", "result_verifiability",
+        "statistical_rigor", "methodology", "robustness",
         "self_sufficiency", "reporting_compliance", "other",
     ] = "other"
     severity: Literal["blocking", "warning", "informational"] = (
         "informational"
     )
     subject: list[Ref] = Field(default_factory=list)
-    mechanism: Literal["deterministic", "jev", "generator"] = (
-        "deterministic"
-    )
+    mechanism: Literal[
+        "deterministic", "jev", "generator", "proposed+judged",
+    ] = "deterministic"
     jev_question_id: str | None = None
     confidence: float = 1.0
     coverage_caveat: bool = False
@@ -224,6 +225,7 @@ class Finding(Record):
     description: str = ""
     suggestion: str = ""
     question_id: Ref | None = None
+    meta: dict[str, Any] = Field(default_factory=dict)
 
 
 class ClarificationRequest(Record):
@@ -262,6 +264,11 @@ class Concordance(BaseModel):
 class ReproRun(Record):
     record_type: str = "repro_run"
     k_index: int = 0
+    # "baseline" = A6 verdict runs; "perturbation" = A6b robustness
+    # variant runs. verdict_stats counts baseline only — perturbation
+    # trials feed RobustnessSummary, never the PASS/FAIL verdict.
+    kind: Literal["baseline", "perturbation"] = "baseline"
+    perturbation_ref: Ref | None = None
     model: dict[str, str] = Field(default_factory=dict)
     orbit_version: str = ""
     pi_version: str = ""
@@ -277,6 +284,42 @@ class ReproRun(Record):
     status: Literal[
         "pass", "fail", "gate_blocked", "indeterminate", "error",
     ] = "error"
+
+
+class Perturbation(Record):
+    """A6b robustness variant — one grounded substitution of a bound
+    A4 slot value. LLM proposes, JEV validates defensibility before an
+    Orbit run is spent on it. Grounded-only for now: slot_ref must name
+    a real slot so the swap has clean attribution."""
+    record_type: str = "perturbation"
+    unit_id: Ref = ""
+    axis_of_variation: str = ""
+    slot_ref: Ref | None = None
+    from_value: str = ""
+    to_value: str = ""
+    justification: str = ""
+    defensible_conf: float = 0.0
+    category: str | None = None
+    status: Literal["proposed", "validated", "rejected"] = "proposed"
+
+
+class RobustnessSummary(BaseModel):
+    """Aggregate over A6b perturbation trials (spec §4). `unchecked`
+    trials are execution failures — an unrunnable variant is never
+    fragility evidence."""
+    n_proposed: int = 0
+    n_validated: int = 0
+    n_rejected: int = 0
+    n_runnable: int = 0       # reached M3
+    n_unchecked: int = 0      # gate_blocked/error/no-M3
+    n_flip_runs: int = 0      # runs with ≥1 headline result_key flipped
+    flip_rate: float = 0.0    # fraction of checked result_keys flipped
+    median_rel_dev: float | None = None
+    max_rel_dev: float | None = None
+    qualitative_holds: float | None = None  # mean JEV noul, None unjudged
+    verdict: Literal["ok", "warning", "fragile", "unchecked"] = (
+        "unchecked"
+    )
 
 
 # ---------------------------------------------------------------- audit
@@ -298,11 +341,13 @@ class Audit(BaseModel):
     findings: list[Finding] = Field(default_factory=list)
     questions: list[ClarificationRequest] = Field(default_factory=list)
     runs: list[ReproRun] = Field(default_factory=list)
+    perturbations: list[Perturbation] = Field(default_factory=list)
+    robustness: RobustnessSummary | None = None
     meta: dict[str, Any] = Field(default_factory=dict)
 
     _LISTS = (
         "units", "slots", "artifacts", "evidence", "findings",
-        "questions", "runs",
+        "questions", "runs", "perturbations",
     )
 
     def all_records(self) -> list[Record]:
@@ -341,6 +386,8 @@ class Audit(BaseModel):
             return rec.question[:120]
         if isinstance(rec, ReproRun):
             return f"{rec.k_index}|{rec.model.get('model', '')}"
+        if isinstance(rec, Perturbation):
+            return f"{rec.unit_id}|{rec.axis_of_variation}|{rec.to_value}"
         if isinstance(rec, AnalysisUnit):
             keys = ",".join(sorted(o.result_key for o in rec.outputs))
             return keys or f"rank{rec.rank}"

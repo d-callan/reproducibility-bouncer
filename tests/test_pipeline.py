@@ -22,6 +22,7 @@ def test_run_static_end_to_end():
     assert set(report["axes"]) == {
         "artifact_access", "input_binding", "sample_metadata",
         "methods_placement", "executability", "result_verifiability",
+        "statistical_rigor", "methodology", "robustness",
     }
     assert report["counts"]["analysis_units"] >= 1
 

@@ -48,6 +48,24 @@ fixture corpus before trusting confidences.
 | `a5_robustness` | score | per unit | "Sensitivity analyses / seeds / pre-specified exclusions reported?" | unit slot manifest |
 | `a5_methods_placement` | choice {`proper`,`buried`,`absent`} | per unit | "Are analysis-critical details in Methods, buried in main text/supplement, or absent?" | detail list + locations |
 
+## A5b — scrutiny (opt-in: `--stats`, `--methodology`)
+
+| id | type | fires when | template | state |
+|---|---|---|---|---|
+| `a5_stat_design` | choice {`matched`,`mismatch`,`unclear`} | per LLM-flagged stat claim | "Claim in unit {i}: test '{test}', stats '{stats}'. Does the test match the described design?" | claim unit + design-cited unit texts |
+| `a5_stat_reporting` | score | per LLM-flagged stat claim | "Is the statistical reporting complete — named test, statistic with df/n, exact or bounded p, effect size/CI, multiplicity correction where many tests are reported?" | claim unit + design-cited unit texts |
+| `a5_issue_substantiated` | noul | per LLM-proposed defect | "Proposed defect '{title}' ({category}): {rationale}. Do the cited units substantiate this specific defect?" | proposal + cited unit texts |
+| `a5_issue_severity` | choice {`blocking`,`warning`,`informational`} | per LLM-proposed defect | "If substantiated, what severity does this defect have for the paper's conclusions?" | proposal + cited unit texts |
+| `a5_issue_impact` | score 0-4 | per LLM-proposed defect | "Assume this defect is real. Rate its impact on the reliability of the study's reported results." (0 cosmetic → 4 headline conclusion undermined) | proposal + cited unit texts |
+| `a5_issue_topic` | choice {`stats`,`validity`,`provenance`,`claims`,`reporting`,`data`,`other`} | per LLM-proposed defect | "Which single topic bucket best describes it?" (lens names reused as buckets so lens×topic specialization is measurable) | proposal + cited unit texts |
+
+| `a5_issue_duplicate` | choice {`new`,`same_as_<k>`} | per confirmed finding citing a unit shared with an already-accepted finding | "Does it restate an already-accepted defect?" — JEV-arbitrated semantic dedup applied to every proposer; `same_as` folds the new finding into the kept one's `meta.also_seen_in` (paraphrases escape the exact-title dedup; unit overlap scopes the candidate list) | new finding description + candidate finding titles |
+
+Both passes blind the manuscript before prompting (author
+surnames/journal redacted; `--no-blind` disables). The generator
+only proposes; every finding is `proposed+judged` — unverified
+proposals are dropped.
+
 ## A6 — harness (per run)
 
 | id | type | fires when | template | state |

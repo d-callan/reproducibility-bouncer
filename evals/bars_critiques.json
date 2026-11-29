@@ -1,0 +1,30 @@
+{
+ "note": "BARS methodology critiques (Section 2 of each review) as keyword labels for recall scoring — plus the unresolved human critiques from bars_papers.json. Keywords chosen to match both plausible phrasings of the same defect.",
+ "papers": {
+  "doi:10.7554/elife.91528": {
+   "bars_critiques": [
+    {"desc": "Systemic protocol confounding: digestion, FACS antibodies, RNA input (extracted vs direct lysis), ATAC cell counts all differ between PND and adult — collinear with the stage contrast", "keywords": ["percoll", "integrin", "protocol", "lysis"]},
+    {"desc": "Cellular heterogeneity: CIBERSORTx purity drops 99→82%; contaminating spermatocytes drive adult 'SPG' signatures (Rfx2/ciliary)", "keywords": ["cibersortx", "contamination", "spermatocyte", "purity"]},
+    {"desc": "Peak calling on unbalanced merged BAMs without downsampling (25k vs 5k cell inputs)", "keywords": ["bam", "macs2", "downsampl", "merged"]},
+    {"desc": "Batch covariate (B1/B2) omitted from limma-voom/edgeR design matrices", "keywords": ["batch", "design", "covariate"]},
+    {"desc": "Internal arithmetic discrepancy: 914+1579=2493 not 2483 DEGs", "keywords": ["2483", "2493"]}
+   ],
+   "human_unresolved": [
+    {"desc": "FACS does not isolate pure SSCs — heterogeneous spermatogonia + somatic contaminants", "keywords": ["facs", "thy1", "spermatogonial", "heterogen"]},
+    {"desc": "CIBERSORTx deconvolution implausibly high purity; no substitute for single-cell", "keywords": ["cibersortx", "deconvolution", "purity"]}
+   ]
+  },
+  "doi:10.1371/journal.ppat.1012763": {
+   "bars_critiques": [
+    {"desc": "Annotation-depth/assembly-quality confounding in 206-mammal RefSeq splicing analysis (duplication-splicing correlation may be completeness bias)", "keywords": ["annotation", "assembly", "refseq", "confound"]},
+    {"desc": "Pseudoreplication: cells counted as n in confocal quantification; unpaired t-tests without post-hoc correction", "keywords": ["pseudoreplic", "t-test", "post-hoc", "replicat"]},
+    {"desc": "edgeR DE at unadjusted p<0.05 (no FDR); replicate n unstated; isoform quantifier between STAR and edgeR omitted", "keywords": ["edger", "fdr", "replicat", "quantif"]},
+    {"desc": "Internal inconsistency: 79.4% identity vs codon-70 Pro/Thr difference given shared exon 2", "keywords": ["79.4", "identity", "codon", "exon"]},
+    {"desc": "Missing raw RNA-seq accession (SRA/GEO) — only scripts deposited", "keywords": ["accession", "sra", "deposited"]}
+   ],
+   "human_unresolved": [
+    {"desc": "No live/dead viability dye in flow cytometry gating; custom code not deposited", "keywords": ["viability", "flow cytometry", "github"]}
+   ]
+  }
+ }
+}

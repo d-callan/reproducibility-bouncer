@@ -83,7 +83,7 @@ def static_checks(
                 "absent": "nowhere",
             },
         }
-        q[f"a5_robustness:{unit.id}"] = {
+        q[f"a5_robustness_reporting:{unit.id}"] = {
             "type": "score",
             "instructions": "Sensitivity analyses / seeds / pre-specified "
                         "exclusions reported?",
@@ -117,7 +117,7 @@ def static_checks(
             for qid, axis, what in (
                 (f"a5_methods_complete:{unit.id}",
                  "executability", "methods completeness"),
-                (f"a5_robustness:{unit.id}",
+                (f"a5_robustness_reporting:{unit.id}",
                  "result_verifiability", "robustness reporting"),
             ):
                 a = answers.get(qid, {})

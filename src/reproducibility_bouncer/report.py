@@ -18,6 +18,7 @@ from .auditrecord import Audit, SCHEMA_VERSION
 AXES = [
     "artifact_access", "input_binding", "sample_metadata",
     "methods_placement", "executability", "result_verifiability",
+    "statistical_rigor", "methodology", "robustness",
 ]
 _SEV_ORDER = {"blocking": 2, "warning": 1, "informational": 0}
 
@@ -28,24 +29,29 @@ _AXIS_GATE = {
     "sample_metadata": "public-inputs",
 }
 
-
-def _axis_domain(axis: str, audit: Audit) -> tuple[str, bool]:
-    """axis -> (stage that checks it, domain non-empty?). Level rules:
-    stage not run -> 'unchecked'; domain empty -> 'na'; else worst
-    finding severity ('ok' when findings exist only at informational
-    level or none — a run check that found nothing)."""
+def _axis_domain(axis: str, audit: Audit) -> tuple[tuple[str, ...], bool]:
+    """axis -> (stages that check it, domain non-empty?). Level rules:
+    no feeding stage ran -> 'unchecked'; domain empty -> 'na'; else
+    worst finding severity ('ok' when findings exist only at
+    informational level or none — a run check that found nothing)."""
     if axis == "artifact_access":
-        return "a3", bool(audit.artifacts)
+        return ("a3",), bool(audit.artifacts)
     if axis == "input_binding":
-        return "a4", bool(audit.slots)
+        return ("a4",), bool(audit.slots)
     if axis == "sample_metadata":
-        return "a4", any(
+        return ("a4",), any(
             s.slot_type == "sample_grouping" for s in audit.slots)
     if axis in ("methods_placement", "executability"):
-        return "a5", True
+        return ("a5",), True
     if axis == "result_verifiability":
-        return "a2", bool(audit.units)
-    return "", True
+        return ("a2", "a6"), bool(audit.units)
+    if axis == "statistical_rigor":
+        return ("a5_stats", "a5_methods"), True
+    if axis == "methodology":
+        return ("a5_methods",), True
+    if axis == "robustness":
+        return ("a6_robust",), bool(audit.units)
+    return (), True
 
 
 def _costs(jev, llm) -> dict[str, Any]:
@@ -84,9 +90,9 @@ def build_report(
     axes: dict[str, Any] = {}
     stages = set(audit.meta.get("stages_run", []))
     for axis in AXES:
-        stage, applicable = _axis_domain(axis, audit)
+        feeds, applicable = _axis_domain(axis, audit)
         fids = [f for f in audit.findings if f.axis == axis]
-        if stage and stage not in stages:
+        if feeds and not (set(feeds) & stages):
             level = "unchecked"
         elif not applicable:
             level = "na"
@@ -147,6 +153,8 @@ def build_report(
                       for q in audit.questions],
         "runs": ([r.model_dump(mode="json") for r in audit.runs]
                  if audit.runs else None),
+        "robustness": (audit.robustness.model_dump(mode="json")
+                       if audit.robustness else None),
         "costs": _costs(jev, llm),
         "meta": {
             **audit.meta,

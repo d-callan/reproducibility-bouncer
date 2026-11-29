@@ -95,11 +95,14 @@ extraction-coverage caveat (`coverage_caveat: true`).
 ## Finding (A4/A5/forensics)
 
 - `axis`: `artifact_access|input_binding|sample_metadata|
-  methods_placement|executability|result_verifiability|self_sufficiency`
+  methods_placement|executability|result_verifiability|
+  statistical_rigor|methodology|robustness|self_sufficiency`
 - `severity`: `blocking|warning|informational` — blocking emits a
   ClarificationRequest (if answerable) or gate-blocks A6 (if not)
 - `subject`: refs[] — slots, artifacts, units, or document-level
-- `mechanism`: `deterministic|jev|generator`; `jev_question_id` when
+- `mechanism`: `deterministic|jev|generator|proposed+judged` —
+  `proposed+judged` marks LLM-flagged findings the judge verified;
+  `jev_question_id` when
   judged
 - `confidence`: composed (min of input edges, per contract)
 - `coverage_caveat`: bool — negative findings only

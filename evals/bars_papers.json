@@ -1,0 +1,30 @@
+{
+ "papers": [
+  {
+   "id": "doi:10.7554/elife.91528",
+   "label": "bars002",
+   "note": "BARS open_review OPEN_ANON_002 — eLife spermatogonial RNA-seq; 2 unresolved human critiques = defect labels",
+   "known_defects": [
+    {
+     "desc": "FACS sorting (THY1/integrin, PLZF validation) isolates heterogeneous spermatogonia + somatic contaminants, not pure SSCs",
+     "keywords": ["facs", "thy1", "spermatogonial", "heterogen"]
+    },
+    {
+     "desc": "CIBERSORTx bulk deconvolution gives implausibly high SSC purity estimates; not a substitute for single-cell resolution",
+     "keywords": ["cibersortx", "deconvolution", "purity"]
+    }
+   ]
+  },
+  {
+   "id": "doi:10.1371/journal.ppat.1012763",
+   "label": "bars025",
+   "note": "BARS open_review OPEN_ANON_025 — PLoS Pathogens bat IFITM; 1 unresolved critique pair = defect label",
+   "known_defects": [
+    {
+     "desc": "No live/dead viability dye in flow cytometry gating; custom comparative-genomics code not deposited",
+     "keywords": ["viability", "flow cytometry", "github"]
+    }
+   ]
+  }
+ ]
+}

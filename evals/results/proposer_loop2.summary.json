@@ -1,0 +1,34 @@
+[
+  {
+    "proposer": "unifiedloop@0.7",
+    "blind": true,
+    "cells": 2,
+    "proposed": 117,
+    "confirmed": 41,
+    "confirmed_rate": 0.35,
+    "n_high_impact": 20,
+    "mean_impact": 2.95,
+    "defect_recall": null,
+    "rep_jaccard": null,
+    "llm_calls": 0,
+    "jev_calls": 26,
+    "cost_usd": 0,
+    "wall_s": 0.8
+  },
+  {
+    "proposer": "unifiedloop@0.7",
+    "blind": false,
+    "cells": 2,
+    "proposed": 99,
+    "confirmed": 36,
+    "confirmed_rate": 0.364,
+    "n_high_impact": 19,
+    "mean_impact": 3.02,
+    "defect_recall": null,
+    "rep_jaccard": null,
+    "llm_calls": 0,
+    "jev_calls": 38,
+    "cost_usd": 0,
+    "wall_s": 0.2
+  }
+]

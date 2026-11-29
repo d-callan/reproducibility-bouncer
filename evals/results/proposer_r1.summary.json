@@ -1,0 +1,58 @@
+[
+  {
+    "proposer": "unified",
+    "blind": true,
+    "cells": 2,
+    "proposed": 0,
+    "confirmed": 0,
+    "confirmed_rate": null,
+    "defect_recall": null,
+    "rep_jaccard": null,
+    "llm_calls": 6,
+    "jev_calls": 0,
+    "cost_usd": 0,
+    "wall_s": 2.3
+  },
+  {
+    "proposer": "unified",
+    "blind": false,
+    "cells": 2,
+    "proposed": 0,
+    "confirmed": 0,
+    "confirmed_rate": null,
+    "defect_recall": null,
+    "rep_jaccard": null,
+    "llm_calls": 6,
+    "jev_calls": 0,
+    "cost_usd": 0,
+    "wall_s": 0.0
+  },
+  {
+    "proposer": "lenses",
+    "blind": true,
+    "cells": 2,
+    "proposed": 0,
+    "confirmed": 0,
+    "confirmed_rate": null,
+    "defect_recall": null,
+    "rep_jaccard": null,
+    "llm_calls": 10,
+    "jev_calls": 0,
+    "cost_usd": 0,
+    "wall_s": 7.9
+  },
+  {
+    "proposer": "lenses",
+    "blind": false,
+    "cells": 2,
+    "proposed": 0,
+    "confirmed": 0,
+    "confirmed_rate": null,
+    "defect_recall": null,
+    "rep_jaccard": null,
+    "llm_calls": 10,
+    "jev_calls": 0,
+    "cost_usd": 0,
+    "wall_s": 0.0
+  }
+]

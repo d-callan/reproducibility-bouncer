@@ -1,0 +1,19 @@
+{
+  "papers": [
+    {
+      "id": "doi:10.1371/journal.ppat.1012763",
+      "label": "bars025",
+      "note": "BARS open_review OPEN_ANON_025 \u2014 PLoS Pathogens bat IFITM; 1 unresolved critique pair = defect label",
+      "known_defects": [
+        {
+          "desc": "No live/dead viability dye in flow cytometry gating; custom comparative-genomics code not deposited",
+          "keywords": [
+            "viability",
+            "flow cytometry",
+            "github"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -75,10 +75,60 @@ def document(
 
 @app.command()
 def audit(
-    input_: str = typer.Argument(..., help="same forms as `document`"),
+    input_: Optional[str] = typer.Argument(
+        None, help="same forms as `document` (not needed with "
+                  "--from-audit)",
+    ),
     draft: bool = typer.Option(False, "--draft"),
     full: bool = typer.Option(
-        False, "--full", help="run the A6 reproduction harness (Orbit)",
+        False, "--full", "--reproduce",
+        help="run the A6 reproduction harness (Orbit)",
+    ),
+    robustness: bool = typer.Option(
+        False, "--robustness",
+        help="A6b perturbation trials after the baseline reproduction "
+             "runs (implies --full; grounded tool/method swaps, JEV-"
+             "validated before runs are spent)",
+    ),
+    robustness_k: int = typer.Option(
+        3, "--robustness-k",
+        help="defensible variants proposed per headline unit "
+             "(default 3)",
+    ),
+    from_audit: Optional[Path] = typer.Option(
+        None, "--from-audit",
+        help="load a saved audit JSON and go straight to robustness "
+             "trials — the saved baseline runs supply the baseline "
+             "prerequisite (skips A0-A6)",
+    ),
+    stats: bool = typer.Option(
+        False, "--stats",
+        help="LLM stat-claim flagging + JEV design/reporting checks "
+             "(statistical_rigor axis)",
+    ),
+    methodology: bool = typer.Option(
+        False, "--methodology",
+        help="BARS-inspired conceptual defect proposer + JEV gate "
+             "(methodology axis)",
+    ),
+    blind: bool = typer.Option(
+        True, "--blind/--no-blind",
+        help="de-identify the manuscript (title/authors/journal) "
+             "before --stats/--methodology prompts (default: on)",
+    ),
+    methodology_proposer: str = typer.Option(
+        "lenses", "--methodology-proposer",
+        help="proposer variant for --methodology: 'lenses' (four "
+             "specialist passes; default — won the proposer eval), "
+             "'unified' (one 7-pillar pass), 'unifiedN[@T]' (N "
+             "sampled unified passes), or 'unifiedloop[@T]' "
+             "(sample, dedup, re-sample until a round yields only "
+             "low-impact findings or --methodology-max-loops)",
+    ),
+    methodology_max_loops: int = typer.Option(
+        8, "--methodology-max-loops",
+        help="hard cap on sampling rounds for the 'unifiedloop' "
+             "proposer (default 8)",
     ),
     k: int = typer.Option(5, "--k", help="independent runs (--full)"),
     tau: int = typer.Option(
@@ -106,9 +156,10 @@ def audit(
     """Run the audit pipeline and emit the A7 report. Static mode
     gives an NA verdict (reproduction not attempted); --full adds A6
     reproduction runs and a PASS/FAIL/INDETERMINATE verdict."""
+    from .auditrecord import Audit
     from .jev import JevClient
     from .llm import LlmClient
-    from .pipeline import run_full, run_static
+    from .pipeline import run_full, run_robustness, run_static
 
     load_dotenv()
     try:
@@ -123,18 +174,38 @@ def audit(
             err=True,
         )
         raise typer.Exit(2)
-    intake = classify(input_, draft=draft)
     try:
-        if full:
-            audit_rec, report = run_full(
-                intake, draft=draft, k=k, tau=tau, force=force_run,
-                run_timeout_s=run_timeout * 60,
-                jev=jev, llm=llm, input_str=input_,
+        if from_audit is not None:
+            payload_in = json.loads(from_audit.read_text())
+            saved = Audit.model_validate(payload_in["audit"])
+            audit_rec, report = run_robustness(
+                saved, robustness_k=robustness_k, tau=tau,
+                jev=jev, llm=llm, run_timeout_s=run_timeout * 60,
             )
+        elif input_ is None:
+            typer.echo("refused: input required without --from-audit",
+                       err=True)
+            raise typer.Exit(2)
         else:
-            audit_rec, report = run_static(
-                intake, draft=draft, jev=jev, llm=llm, input_str=input_,
-            )
+            intake = classify(input_, draft=draft)
+            if full or robustness:
+                audit_rec, report = run_full(
+                    intake, draft=draft, k=k, tau=tau, force=force_run,
+                    run_timeout_s=run_timeout * 60,
+                    jev=jev, llm=llm, input_str=input_,
+                    stats=stats, methodology=methodology, blind=blind,
+                    methodology_proposer=methodology_proposer,
+                    methodology_max_loops=methodology_max_loops,
+                    robustness=robustness, robustness_k=robustness_k,
+                )
+            else:
+                audit_rec, report = run_static(
+                    intake, draft=draft, jev=jev, llm=llm,
+                    input_str=input_,
+                    stats=stats, methodology=methodology, blind=blind,
+                    methodology_proposer=methodology_proposer,
+                    methodology_max_loops=methodology_max_loops,
+                )
     except ClientError as e:
         typer.echo(f"refused: {e}", err=True)
         raise typer.Exit(2)

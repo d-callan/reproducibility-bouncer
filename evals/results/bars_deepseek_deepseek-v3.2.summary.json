@@ -1,0 +1,34 @@
+[
+  {
+    "proposer": "lenses",
+    "blind": true,
+    "cells": 2,
+    "proposed": 138,
+    "confirmed": 70,
+    "confirmed_rate": 0.507,
+    "n_high_impact": 18,
+    "mean_impact": 2.61,
+    "defect_recall": 1.0,
+    "rep_jaccard": null,
+    "llm_calls": 95,
+    "jev_calls": 14,
+    "cost_usd": 0.1411,
+    "wall_s": 861.6
+  },
+  {
+    "proposer": "lenses",
+    "blind": false,
+    "cells": 2,
+    "proposed": 135,
+    "confirmed": 69,
+    "confirmed_rate": 0.511,
+    "n_high_impact": 17,
+    "mean_impact": 2.53,
+    "defect_recall": 1.0,
+    "rep_jaccard": null,
+    "llm_calls": 105,
+    "jev_calls": 22,
+    "cost_usd": 0.1481,
+    "wall_s": 61.3
+  }
+]
